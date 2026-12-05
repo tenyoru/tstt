@@ -78,7 +78,7 @@ enum Action {
         print: bool,
 
         /// Microphone to listen to, as `tstt microphones` names it [default: the system's]
-        #[arg(long, value_name = "NAME", env = "STT_MICROPHONE")]
+        #[arg(long, value_name = "NAME", env = "TSTT_MICROPHONE")]
         #[arg(add = ArgValueCandidates::new(microphone_candidates))]
         microphone: Option<String>,
     },
@@ -102,7 +102,7 @@ fn after_help() -> String {
     format!(
         "\
 Environment:
-  STT_DATABASE     the database with the account's session and the API credentials
+  TSTT_DATABASE    the database with the account's session and the API credentials
                    [default: {}]
   TG_API_ID, TG_API_HASH
                    stored by `tstt login` when the database has no credentials yet",

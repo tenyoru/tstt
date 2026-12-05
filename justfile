@@ -22,14 +22,14 @@ run *args:
 
 # Builds the Nix package and links ~/.local/bin/tstt to it, where a key binding can run it,
 # and its completions to where fish and bash look for a user's own.
-# The link in ~/.local/share/stt keeps the package from Nix's garbage collection.
+# The link in ~/.local/share/tstt keeps the package from Nix's garbage collection.
 install:
-    install -d -m 700 "$HOME/.local/share/stt"
+    install -d -m 700 "$HOME/.local/share/tstt"
     mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fish/vendor_completions.d" "$HOME/.local/share/bash-completion/completions"
-    nix build --option warn-dirty false --out-link "$HOME/.local/share/stt/package"
-    ln -sfn "$HOME/.local/share/stt/package/bin/tstt" "$HOME/.local/bin/tstt"
-    ln -sfn "$HOME/.local/share/stt/package/share/fish/vendor_completions.d/tstt.fish" "$HOME/.local/share/fish/vendor_completions.d/tstt.fish"
-    ln -sfn "$HOME/.local/share/stt/package/share/bash-completion/completions/tstt.bash" "$HOME/.local/share/bash-completion/completions/tstt.bash"
+    nix build --option warn-dirty false --out-link "$HOME/.local/share/tstt/package"
+    ln -sfn "$HOME/.local/share/tstt/package/bin/tstt" "$HOME/.local/bin/tstt"
+    ln -sfn "$HOME/.local/share/tstt/package/share/fish/vendor_completions.d/tstt.fish" "$HOME/.local/share/fish/vendor_completions.d/tstt.fish"
+    ln -sfn "$HOME/.local/share/tstt/package/share/bash-completion/completions/tstt.bash" "$HOME/.local/share/bash-completion/completions/tstt.bash"
 
 [positional-arguments]
 test *args:

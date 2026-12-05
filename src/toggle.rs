@@ -39,7 +39,7 @@ mod held {
     }
 
     fn socket() -> Result<PathBuf, Error> {
-        Ok(config::runtime_dir()?.join("stt-dictate.sock"))
+        Ok(config::runtime_dir()?.join("tstt-dictate.sock"))
     }
 
     pub async fn stop_running() -> Result<bool, Error> {

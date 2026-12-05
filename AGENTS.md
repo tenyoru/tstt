@@ -78,19 +78,19 @@ Always:
 
 ## Storage and configuration
 
-- One SQLite database holds everything: `$XDG_DATA_HOME/stt/stt.sqlite`, by default
-  `~/.local/share/stt/stt.sqlite`; on macOS `~/Library/Application Support/stt/stt.sqlite`,
-  on Windows `%APPDATA%\stt\stt.sqlite`. `STT_DATABASE` names another file. It holds the account's
-  authorization key (grammers' session tables) and the API ID and hash (`stt_credentials`).
+- One SQLite database holds everything: `$XDG_DATA_HOME/tstt/tstt.sqlite`, by default
+  `~/.local/share/tstt/tstt.sqlite`; on macOS `~/Library/Application Support/tstt/tstt.sqlite`,
+  on Windows `%APPDATA%\tstt\tstt.sqlite`. `TSTT_DATABASE` names another file. It holds the account's
+  authorization key (grammers' session tables) and the API ID and hash (`tstt_credentials`).
   On Unix the directory is created with mode 0700 and the file is set to 0600.
 - grammers tracks its tables with `PRAGMA user_version` and creates them without
   `IF NOT EXISTS`: `store.rs` must never set that pragma or create a table by one of
   grammers' names.
 - `TG_API_ID` and `TG_API_HASH` are read only by `tstt login` and `tstt`, and only when the
   database has no credentials: they are stored, and the interface does not ask for them.
-- `tstt dictate --microphone NAME`, or `STT_MICROPHONE`, names the microphone; without it
+- `tstt dictate --microphone NAME`, or `TSTT_MICROPHONE`, names the microphone; without it
   the audio system's default is taken. `tstt microphones` lists the names.
-- Dictation keeps its socket (`stt-dictate.sock`) in `$XDG_RUNTIME_DIR` and removes it when the
+- Dictation keeps its socket (`tstt-dictate.sock`) in `$XDG_RUNTIME_DIR` and removes it when the
   session ends. The audio goes from pipe to pipe and is never written to a file.
 
 ## Commands
@@ -109,7 +109,7 @@ Always:
   package's own `tstt` by its store path.
 - `just install` builds that package and links `~/.local/bin/tstt` to it, the path a key
   binding runs, and the fish and bash scripts into `~/.local/share/fish/vendor_completions.d`
-  and `~/.local/share/bash-completion/completions`, which those shells read by themselves. The link `~/.local/share/stt/package` is a garbage-collection root: the
+  and `~/.local/share/bash-completion/completions`, which those shells read by themselves. The link `~/.local/share/tstt/package` is a garbage-collection root: the
   installed program survives `nix-collect-garbage`. Run it again after a change.
 - `just test [args]` runs the tests; `just lint` runs Clippy with warnings as errors;
   `just fmt` formats Rust and Nix files (`just fmt-check` checks). The dictation tests run
@@ -172,13 +172,13 @@ Versions are pinned by `Cargo.lock`. None is patched or vendored.
   cutting into pieces and parts, the mixing and resampling of what a microphone delivers,
   the decoder, and the encoder are tested without an account or a device.
 - The interface without a person at the keyboard: run it under `script` with keys piped in,
-  `(…; printf '\033') | script -qec "target/debug/tstt login" /dev/null`, with `STT_DATABASE`
+  `(…; printf '\033') | script -qec "target/debug/tstt login" /dev/null`, with `TSTT_DATABASE`
   set to a scratch file to see the credential screens.
 - Dictation without the microphone:
-  1. `pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=stt-test
+  1. `pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=tstt-test
      media.class=Audio/Sink object.linger=true audio.position=[FL FR] }'`
-  2. `target/debug/tstt dictate --print --microphone stt-test.monitor &`
-  3. `pw-play --target stt-test speech.wav`, then the same command again: the first one
+  2. `target/debug/tstt dictate --print --microphone tstt-test.monitor &`
+  3. `pw-play --target tstt-test speech.wav`, then the same command again: the first one
      prints each piece's text about two seconds after the pause that ends it, and the rest
      when it is stopped. Use a recording with pauses of a second or more.
   4. `pw-cli destroy <the node's id>` (`pw-cli ls Node` shows it).

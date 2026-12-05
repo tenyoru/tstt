@@ -49,7 +49,7 @@ async fn open(database: &Path) -> Result<Connection, Error> {
     make_file_private(database)?;
     connection
         .execute(
-            "CREATE TABLE IF NOT EXISTS stt_credentials (
+            "CREATE TABLE IF NOT EXISTS tstt_credentials (
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 api_id INTEGER NOT NULL,
                 api_hash TEXT NOT NULL)",
@@ -62,7 +62,7 @@ async fn open(database: &Path) -> Result<Connection, Error> {
 pub async fn load(database: &Path) -> Result<Option<Credentials>, Error> {
     let connection = open(database).await?;
     let mut rows = connection
-        .query("SELECT api_id, api_hash FROM stt_credentials", params![])
+        .query("SELECT api_id, api_hash FROM tstt_credentials", params![])
         .await?;
     let Some(row) = rows.next().await? else {
         return Ok(None);
@@ -77,7 +77,7 @@ pub async fn save(database: &Path, credentials: &Credentials) -> Result<(), Erro
     open(database)
         .await?
         .execute(
-            "INSERT OR REPLACE INTO stt_credentials (id, api_id, api_hash) VALUES (1, ?1, ?2)",
+            "INSERT OR REPLACE INTO tstt_credentials (id, api_id, api_hash) VALUES (1, ?1, ?2)",
             params![credentials.api_id, credentials.api_hash.as_str()],
         )
         .await?;
@@ -87,7 +87,7 @@ pub async fn save(database: &Path, credentials: &Credentials) -> Result<(), Erro
 pub async fn clear(database: &Path) -> Result<(), Error> {
     open(database)
         .await?
-        .execute("DELETE FROM stt_credentials", params![])
+        .execute("DELETE FROM tstt_credentials", params![])
         .await?;
     Ok(())
 }
@@ -108,7 +108,7 @@ mod tests {
         fn new() -> Self {
             static NEXT: AtomicUsize = AtomicUsize::new(0);
             let name = format!(
-                "stt-test-{}-{}",
+                "tstt-test-store-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             );
@@ -116,7 +116,7 @@ mod tests {
         }
 
         fn database(&self) -> PathBuf {
-            self.0.join("nested/stt.sqlite")
+            self.0.join("nested/tstt.sqlite")
         }
     }
 

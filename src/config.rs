@@ -10,15 +10,15 @@ use crate::store::Credentials;
 
 pub const API_ID_VAR: &str = "TG_API_ID";
 pub const API_HASH_VAR: &str = "TG_API_HASH";
-pub const DATABASE_VAR: &str = "STT_DATABASE";
+pub const DATABASE_VAR: &str = "TSTT_DATABASE";
 
 /// The database's default place, as the help shows it for this system.
 pub const DEFAULT_DATABASE: &str = if cfg!(windows) {
-    r"%APPDATA%\stt\stt.sqlite"
+    r"%APPDATA%\tstt\tstt.sqlite"
 } else if cfg!(target_os = "macos") {
-    "~/Library/Application Support/stt/stt.sqlite"
+    "~/Library/Application Support/tstt/tstt.sqlite"
 } else {
-    "$XDG_DATA_HOME/stt/stt.sqlite; without that variable,\n                   ~/.local/share/stt/stt.sqlite"
+    "$XDG_DATA_HOME/tstt/tstt.sqlite; without that variable,\n                   ~/.local/share/tstt/tstt.sqlite"
 };
 
 pub fn database_path() -> Result<PathBuf, String> {
@@ -82,7 +82,7 @@ fn expand_home_with(path: &Path, home: Option<PathBuf>) -> PathBuf {
 fn database_path_from(explicit: Option<OsString>, data: Option<PathBuf>) -> Option<PathBuf> {
     match set(explicit) {
         Some(path) => Some(PathBuf::from(path)),
-        None => Some(data?.join("stt/stt.sqlite")),
+        None => Some(data?.join("tstt/tstt.sqlite")),
     }
 }
 
@@ -112,7 +112,7 @@ mod tests {
 
     #[test]
     fn the_database_goes_under_the_data_directory() {
-        let default = Some(Path::new("/data").join("stt/stt.sqlite"));
+        let default = Some(Path::new("/data").join("tstt/tstt.sqlite"));
         assert_eq!(database_path_from(None, path("/data")), default);
         assert_eq!(database_path_from(os(""), path("/data")), default);
         assert_eq!(database_path_from(None, None), None);
