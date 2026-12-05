@@ -1,0 +1,29 @@
+# cargo-deny: `just deny` checks every dependency's license and source. Permissive licenses
+# only; any other license, copyleft included, fails until the owner agrees and it is added here.
+
+[graph]
+all-features = true
+
+[licenses]
+allow = [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.93
+
+# This crate is `publish = false` and has no license yet.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

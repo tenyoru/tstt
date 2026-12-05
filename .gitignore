@@ -1,0 +1,22 @@
+# Everything is ignored unless it is listed here. Never re-include every directory.
+*
+
+!.gitignore
+!AGENTS.md
+!README.md
+!Cargo.toml
+!Cargo.lock
+!flake.nix
+!flake.lock
+!shell.nix
+!package.nix
+!justfile
+!deny.toml
+!rustfmt.toml
+
+!src/
+!src/*.rs
+
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml

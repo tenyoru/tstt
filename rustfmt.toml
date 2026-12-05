@@ -1,0 +1,4 @@
+# `cargo fmt` reads the edition from Cargo.toml; rustfmt run on one file reads it only from
+# here, and otherwise assumes 2015.
+edition = "2024"
+newline_style = "Unix"

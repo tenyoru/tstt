@@ -1,0 +1,34 @@
+[package]
+name = "tstt"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive", "env"] }
+clap_complete = { version = "4.6.12", features = ["unstable-dynamic"] }
+cpal = { version = "0.18.2", features = ["pulseaudio"] }
+etcetera = "0.11.0"
+grammers-client = { version = "0.12.0", default-features = false }
+grammers-session = "0.12.0"
+libsql = { version = "0.10.0", default-features = false, features = ["core"] }
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "unstable-rendered-line-info"] }
+tempfile = "3.27.0"
+unicode-width = "0.2.3"
+tokio = { version = "1.54.1", default-features = false, features = ["rt", "macros", "sync", "time", "net", "process", "io-util", "signal"] }
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.31.4", default-features = false, features = ["signal"] }
+
+# Typing and notifications where no program does them for us.
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+enigo = { version = "0.6.1", default-features = false }
+notify-rust = { version = "4.19.0", default-features = false }
+
+[lints.clippy]
+unwrap_used = "deny"
+dbg_macro = "deny"
+let_underscore_future = "deny"
+let_underscore_must_use = "deny"
+allow_attributes_without_reason = "deny"
