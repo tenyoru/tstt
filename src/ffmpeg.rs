@@ -263,6 +263,7 @@ pub mod tests {
                 .args(["-hide_banner", "-loglevel", "error", "-nostdin", "-y"])
                 .args(["-f", "lavfi", "-i"])
                 .arg(sound)
+                .args(rate_for(name))
                 .arg(&path)
                 .stdin(Stdio::null())
                 .kill_on_drop(true);
@@ -271,6 +272,16 @@ pub mod tests {
                 .expect("ffmpeg");
             assert!(made.status.success(), "{}", last_line(&made.stderr));
             path
+        }
+    }
+
+    /// ffmpeg 9.1 never finishes encoding this sound as AAC at 16 kHz in one channel: it
+    /// stops where the silence ends. At 44.1 kHz it does, and reading is what is tested.
+    fn rate_for(name: &str) -> &'static [&'static str] {
+        if name.ends_with(".m4a") {
+            &["-ar", "44100"]
+        } else {
+            &[]
         }
     }
 
