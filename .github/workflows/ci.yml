@@ -44,6 +44,15 @@ jobs:
           rustup toolchain install "$RUST" --profile minimal --component clippy,rustfmt --target ${{ matrix.target }}
           rustup default "$RUST"
 
+      # What was compiled for this lock file is kept between runs.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}
+
       - name: ALSA and ffmpeg (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -64,9 +73,10 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets --target ${{ matrix.target }} -- -D warnings
 
+      # In the release profile, so that the build after it has little left to compile.
       - name: Tests
         if: matrix.test
-        run: cargo test --locked --target ${{ matrix.target }}
+        run: cargo test --release --locked --target ${{ matrix.target }}
 
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
