@@ -131,13 +131,13 @@ impl Converter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ffmpeg::tests::Scratch;
+    use crate::ffmpeg::tests::{Scratch, within};
     use crate::segment::SAMPLE_RATE;
 
     async fn part_seconds(path: &Path, longest_seconds: usize) -> Result<Vec<f32>, Error> {
         let mut converter = Converter::open(path, longest_seconds * SAMPLE_RATE)?;
         let mut seconds = Vec::new();
-        while let Some(part) = converter.next().await? {
+        while let Some(part) = within("converting the recording", converter.next()).await? {
             seconds.push(part.len() as f32 / SAMPLE_RATE as f32);
         }
         Ok(seconds)

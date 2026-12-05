@@ -228,6 +228,14 @@ pub mod tests {
 
     use super::*;
 
+    /// Fails a test that waits on a program which never ends, and says what it waited for.
+    pub async fn within<T>(what: &str, work: impl Future<Output = T>) -> T {
+        match tokio::time::timeout(std::time::Duration::from_secs(60), work).await {
+            Ok(done) => done,
+            Err(_) => panic!("{what} did not end within a minute"),
+        }
+    }
+
     /// A directory of its own for one test, removed when the test ends.
     pub struct Scratch(pub PathBuf);
 
@@ -250,11 +258,15 @@ pub mod tests {
             let path = self.0.join(name);
             let sound =
                 format!("aevalsrc=0.5*sin(2*PI*220*t)*gt(mod(t\\,3)\\,1):s=16000:d={seconds}");
-            let made = Command::new("ffmpeg")
-                .args(["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i"])
+            let mut ffmpeg = Command::new("ffmpeg");
+            ffmpeg
+                .args(["-hide_banner", "-loglevel", "error", "-nostdin", "-y"])
+                .args(["-f", "lavfi", "-i"])
                 .arg(sound)
                 .arg(&path)
-                .output()
+                .stdin(Stdio::null())
+                .kill_on_drop(true);
+            let made = within(&format!("making {name}"), ffmpeg.output())
                 .await
                 .expect("ffmpeg");
             assert!(made.status.success(), "{}", last_line(&made.stderr));
@@ -331,7 +343,9 @@ pub mod tests {
         let scratch = Scratch::new();
         for name in ["a.wav", "a.mp3", "a.flac", "a.m4a"] {
             let path = scratch.recording(name, 3).await;
-            let samples = all_samples(&path).await.expect(name);
+            let samples = within(&format!("reading {name}"), all_samples(&path))
+                .await
+                .expect(name);
             // Compressed formats pad their ends by a few hundredths of a second.
             let seconds = samples.len() as f32 / SAMPLE_RATE as f32;
             assert!((2.9..3.2).contains(&seconds), "{name}: {seconds} s");
