@@ -11,6 +11,13 @@ use crate::app::{App, Notice, Screen};
 
 const SPINNER: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const ACCENT: Color = Color::Cyan;
+/// Shown while signing in, before anything has been sent: whoever binds dictation to a key
+/// should have read where the audio goes.
+const WHERE_AUDIO_GOES: [&str; 2] = [
+    "Audio from the microphone and from the files you choose is sent to Telegram for recognition.",
+    "Telegram offers transcription to Premium subscribers.",
+];
+
 const STEPS: [&str; 5] = [
     "API ID",
     "API hash",
@@ -151,24 +158,23 @@ fn draw_steps(frame: &mut Frame, area: Rect, screen: &Screen) {
         Screen::Code => 3,
         _ => 4,
     };
-    let lines: Vec<Line> = STEPS
-        .iter()
-        .enumerate()
-        .map(|(index, step)| {
-            if index < current {
-                Line::from(format!(" ✓ {step}")).style(dim())
-            } else if index == current {
-                Line::from(format!(" ▸ {step}"))
-                    .style(Style::new().fg(ACCENT).add_modifier(Modifier::BOLD))
-            } else {
-                Line::from(format!("   {step}")).style(dim())
-            }
-        })
-        .collect();
+    // First, so that a short terminal cuts the list of steps and not this.
+    let notice = WHERE_AUDIO_GOES.iter().map(|&line| Line::from(line));
+    let steps = STEPS.iter().enumerate().map(|(index, step)| {
+        if index < current {
+            Line::from(format!(" ✓ {step}")).style(dim())
+        } else if index == current {
+            Line::from(format!(" ▸ {step}"))
+                .style(Style::new().fg(ACCENT).add_modifier(Modifier::BOLD))
+        } else {
+            Line::from(format!("   {step}")).style(dim())
+        }
+    });
+    let lines: Vec<Line> = notice.chain([Line::default()]).chain(steps).collect();
     let block = titled(" Sign in ");
     let inner = block.inner(area);
     frame.render_widget(block, area);
-    frame.render_widget(Paragraph::new(lines), inner);
+    frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), inner);
 }
 
 fn draw_transcript(frame: &mut Frame, area: Rect, app: &App) -> u16 {
@@ -293,6 +299,33 @@ mod tests {
         assert!(screen.contains("│ 14155550123"), "{screen}");
         assert!(screen.contains("▸ Phone number"), "{screen}");
         assert!(screen.contains("signed out"), "{screen}");
+    }
+
+    #[test]
+    fn every_sign_in_screen_says_where_the_audio_goes() {
+        let screens = [
+            Screen::ApiId,
+            Screen::ApiHash,
+            Screen::Phone,
+            Screen::Code,
+            Screen::Password { hint: None },
+        ];
+        for screen in screens {
+            let (drawn, _) = render(&on(screen.clone()), 120, 30);
+            assert!(
+                drawn.contains("is sent to Telegram for recognition"),
+                "{screen:?}: {drawn}"
+            );
+            assert!(drawn.contains("Premium subscribers"), "{screen:?}: {drawn}");
+        }
+    }
+
+    #[test]
+    fn a_short_terminal_cuts_the_steps_before_the_notice() {
+        let (drawn, _) = render(&on(Screen::Phone), 80, 14);
+        assert!(drawn.contains("is sent to Telegram"), "{drawn}");
+        assert!(drawn.contains("Premium subscribers"), "{drawn}");
+        assert!(!drawn.contains("Two-step password"), "{drawn}");
     }
 
     #[test]

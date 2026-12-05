@@ -57,6 +57,9 @@ enum Action {
     ///
     /// Asks for the API ID and hash from https://my.telegram.org when none are stored, then
     /// for the phone number, the login code, and the two-step password.
+    ///
+    /// From then on, audio from the microphone and from the files you choose is sent to
+    /// Telegram for recognition. Telegram offers transcription to Premium subscribers.
     Login,
 
     /// Type or print what is said into the microphone; run again to stop

@@ -2,7 +2,9 @@
 
 Speech to text from the command line. It works through Telegram's API, so the recognition runs in the cloud: your machine needs no model and no GPU.
 
-You need a Telegram Premium account. It has not been tested with a regular one.
+You need a Telegram Premium account: Telegram offers transcription to Premium subscribers, and tstt has not been tested with a regular account.
+
+What you dictate and the files you choose are sent to Telegram. Its [privacy policy](https://telegram.org/privacy#8-5-transcription-of-voice-and-video-messages-at-the-request-of-the-user) (section 8.5) says that it may rely on Google for voice-to-text and shares only the audio for that. The policy speaks of voice and video messages; it does not say which service handles uploaded files, which is the method tstt uses.
 
 ## Usage
 

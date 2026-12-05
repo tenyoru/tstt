@@ -274,6 +274,9 @@ nixpkgs#xterm nixpkgs#xdotool --command xvfb-run -a xterm -e SCRIPT`.
 - `.gitignore` ignores everything except what it lists. A new top-level file or directory, and
   any file in `src/` that is not `.rs`, needs an entry. Never `!*/` or `!**`.
 - Keep the working checklist in `TODO.md`, ignored and never committed.
+- Where the audio goes is told twice, and the two must agree: in the README's opening and on
+  the sign-in screens (`WHERE_AUDIO_GOES` in `src/ui.rs`). The wording follows Telegram's
+  privacy policy, section 8.5, as read on 2026-12-05.
 - `README.md` is for the program's users. Its table of formats states what was sent to
   Telegram and came back as text: add a row only for a format that was tried, and keep the
   table in step with `src/audio.rs` (what is sent as it is) and `src/file.rs`.
